@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'psu-smaller-rose-20261201';
+const campaignAssetVersion = 'msi-neo-fascism-symbol-20261201';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -145,7 +145,8 @@ body.anni-campaign-active #stats_sidebar .anni-ideology-hover-trigger {
   opacity: 1;
 }
 /* PSU's ideology popup follows the reference: centred serif title and small symbol. */
-#anni-ideology-hover-popup .anni-psu-popup-title {
+#anni-ideology-hover-popup .anni-psu-popup-title,
+#anni-ideology-hover-popup .anni-msi-popup-title {
   font-family: "Minion Pro", Georgia, serif;
   font-size: 1.1rem;
   font-weight: 700;
@@ -154,7 +155,8 @@ body.anni-campaign-active #stats_sidebar .anni-ideology-hover-trigger {
   text-align: center;
   margin: .85rem .35rem .5rem;
 }
-#anni-ideology-hover-popup .anni-psu-popup-rose {
+#anni-ideology-hover-popup .anni-psu-popup-rose,
+#anni-ideology-hover-popup .anni-msi-popup-symbol {
   display: block;
   width: 3.75rem;
   max-width: 70%;
@@ -534,7 +536,7 @@ const gameplayScript = `
             }
             if(!ideology)return;
             function openPopup(){
-              // Shared box: PSU gets its requested title and rose; other parties stay empty.
+              // Shared box: PSU and MSI show their supplied symbols; other parties stay empty.
               while(popup.firstChild)popup.removeChild(popup.firstChild);
               if(party.name==='PSU'){
                 var title=document.createElement('div');
@@ -546,6 +548,16 @@ const gameplayScript = `
                 rose.alt='PSU red rose symbol';
                 popup.appendChild(title);
                 popup.appendChild(rose);
+              }else if(party.name==='MSI'){
+                var msiTitle=document.createElement('div');
+                msiTitle.className='anni-msi-popup-title';
+                msiTitle.textContent='Neo-fascism';
+                var msiSymbol=document.createElement('img');
+                msiSymbol.className='anni-msi-popup-symbol';
+                msiSymbol.src='assets/msi-symbol.webp';
+                msiSymbol.alt='MSI historical symbol';
+                popup.appendChild(msiTitle);
+                popup.appendChild(msiSymbol);
               }
               var rect=ideology.getBoundingClientRect();
               var width=popup.offsetWidth,height=popup.offsetHeight;
@@ -709,6 +721,14 @@ if (!fs.existsSync(psuRoseSource)) {
 }
 fs.mkdirSync(path.dirname(psuRoseDestination), { recursive: true });
 fs.copyFileSync(psuRoseSource, psuRoseDestination);
+
+/* Ship the uploaded MSI symbol alongside the rose. */
+const msiSymbolSource = path.join(__dirname, '..', 'assets', 'msi-symbol.webp');
+const msiSymbolDestination = path.join(__dirname, '..', 'out', 'html', 'assets', 'msi-symbol.webp');
+if (!fs.existsSync(msiSymbolSource)) {
+  throw new Error('The MSI symbol asset is missing: assets/msi-symbol.webp');
+}
+fs.copyFileSync(msiSymbolSource, msiSymbolDestination);
 
 /* Persist the modified HTML. Without this write, all injected changes are lost. */
 fs.writeFileSync(indexPath, html, 'utf8');
