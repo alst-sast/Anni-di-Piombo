@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'psu-democratic-socialism-rose-20261201';
+const campaignAssetVersion = 'psu-smaller-rose-20261201';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -156,10 +156,10 @@ body.anni-campaign-active #stats_sidebar .anni-ideology-hover-trigger {
 }
 #anni-ideology-hover-popup .anni-psu-popup-rose {
   display: block;
-  width: 5.25rem;
-  max-width: 85%;
+  width: 3.75rem;
+  max-width: 70%;
   height: auto;
-  margin: .6rem auto 0;
+  margin: .45rem auto 0;
   object-fit: contain;
 }
 
