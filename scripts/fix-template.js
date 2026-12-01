@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'dc-ideology-hover-only-20261201';
+const campaignAssetVersion = 'all-party-ideology-hover-20261201';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -121,13 +121,13 @@ body.anni-campaign-active #stats_sidebar .anni-party-pli { color: #4779C9; }
 body.anni-campaign-active #stats_sidebar .anni-party-pdium { color: #7851A9; }
 body.anni-campaign-active #stats_sidebar .anni-party-msi { color: #343434; }
 
-/* Empty DC hover popup, matching the understated Germany to Save information panels. */
-body.anni-campaign-active #stats_sidebar .anni-dc-hover-trigger {
+/* Empty ideology hover popup for every Party Leadership entry. */
+body.anni-campaign-active #stats_sidebar .anni-ideology-hover-trigger {
   cursor: help;
   text-decoration: underline dotted;
   text-underline-offset: .12em;
 }
-#anni-dc-hover-popup {
+#anni-ideology-hover-popup {
   position: fixed;
   z-index: 100;
   box-sizing: border-box;
@@ -140,7 +140,7 @@ body.anni-campaign-active #stats_sidebar .anni-dc-hover-trigger {
   visibility: hidden;
   opacity: 0;
 }
-#anni-dc-hover-popup.anni-popup-open {
+#anni-ideology-hover-popup.anni-popup-open {
   visibility: visible;
   opacity: 1;
 }
@@ -464,70 +464,78 @@ const gameplayScript = `
       if (textNode.parentNode) textNode.parentNode.replaceChild(fragment, textNode);
     });
   }
-  function enableDcLeadershipHover() {
+  function enablePartyIdeologyHover() {
     var sidebar=document.getElementById('stats_sidebar');
     if(!sidebar || !document.body.classList.contains('anni-campaign-active'))return;
-    var popup=document.getElementById('anni-dc-hover-popup');
+    var popup=document.getElementById('anni-ideology-hover-popup');
     if(!popup){
       popup=document.createElement('div');
-      popup.id='anni-dc-hover-popup';
+      popup.id='anni-ideology-hover-popup';
       popup.setAttribute('aria-hidden','true');
       document.body.appendChild(popup);
     }
-    var ideology=null;
+    // Only the ideology text, not the coloured party acronym, activates the popup.
+    var parties=[
+      {name:'DC',ideology:'Christian Democracy'},
+      {name:'PCI',ideology:'Italian Socialism'},
+      {name:'PSU',ideology:'Democratic Socialism'},
+      {name:'PSIUP',ideology:'Left Socialism'},
+      {name:'PLI',ideology:'Social Liberalism'},
+      {name:'MSI',ideology:'Neo-fascism'},
+      {name:'PDIUM',ideology:'Monarchism'}
+    ];
+    var found=false;
     Array.prototype.forEach.call(sidebar.querySelectorAll('#qualities h1, #qualities h2, #qualities h3, #qualities h4'),function(heading){
       if((heading.textContent||'').trim().toLowerCase().indexOf('party leadership')!==0)return;
       var row=heading.nextElementSibling;
       while(row && !/^H[1-6]$/.test(row.tagName)){
-        if(row.tagName==='P' && (row.textContent||'').trim().indexOf('DC: Christian Democracy')===0){
-          ideology=row.querySelector('.anni-dc-ideology-trigger');
-          if(!ideology){
+        if(row.tagName==='P'){
+          var rowText=(row.textContent||'').trim();
+          parties.forEach(function(party){
+            if(rowText.indexOf(party.name+': '+party.ideology)!==0)return;
+            found=true;
+            var ideology=row.querySelector('.anni-ideology-hover-trigger');
+            if(ideology)return;
             var walker=document.createTreeWalker(row,NodeFilter.SHOW_TEXT,null);
             var node;
             while((node=walker.nextNode())){
-              var matchAt=(node.nodeValue||'').indexOf('Christian Democracy');
-              if(matchAt===-1)continue;
-              var value=node.nodeValue, label='Christian Democracy';
+              var value=node.nodeValue||'';
+              var at=value.indexOf(party.ideology);
+              if(at===-1)continue;
               var fragment=document.createDocumentFragment();
-              fragment.appendChild(document.createTextNode(value.slice(0,matchAt)));
+              fragment.appendChild(document.createTextNode(value.slice(0,at)));
               var span=document.createElement('span');
-              span.className='anni-dc-ideology-trigger';
-              span.textContent=label;
+              span.className='anni-ideology-hover-trigger';
+              span.textContent=party.ideology;
+              span.setAttribute('tabindex','0');
               fragment.appendChild(span);
-              fragment.appendChild(document.createTextNode(value.slice(matchAt+label.length)));
+              fragment.appendChild(document.createTextNode(value.slice(at+party.ideology.length)));
               node.parentNode.replaceChild(fragment,node);
               ideology=span;
               break;
             }
-          }
-          break;
+            if(!ideology)return;
+            function openPopup(){
+              var rect=ideology.getBoundingClientRect();
+              var width=popup.offsetWidth,height=popup.offsetHeight;
+              var x=Math.max(8,Math.min(rect.left,window.innerWidth-width-8));
+              var y=rect.top-height-8;
+              if(y<8)y=Math.min(rect.bottom+8,window.innerHeight-height-8);
+              popup.style.left=x+'px';
+              popup.style.top=Math.max(8,y)+'px';
+              popup.classList.add('anni-popup-open');
+            }
+            function closePopup(){popup.classList.remove('anni-popup-open');}
+            ideology.addEventListener('mouseenter',openPopup);
+            ideology.addEventListener('mouseleave',closePopup);
+            ideology.addEventListener('focus',openPopup);
+            ideology.addEventListener('blur',closePopup);
+          });
         }
         row=row.nextElementSibling;
       }
     });
-    if(!ideology){
-      popup.classList.remove('anni-popup-open');
-      return;
-    }
-    if(ideology.classList.contains('anni-dc-hover-trigger'))return;
-    ideology.classList.add('anni-dc-hover-trigger');
-    ideology.setAttribute('tabindex','0');
-    function openPopup(){
-      var rect=ideology.getBoundingClientRect();
-      var width=popup.offsetWidth, height=popup.offsetHeight;
-      // Align the empty popup directly above the ideology, not the party acronym.
-      var x=Math.max(8,Math.min(rect.left,window.innerWidth-width-8));
-      var y=rect.top-height-8;
-      if(y<8)y=Math.min(rect.bottom+8,window.innerHeight-height-8);
-      popup.style.left=x+'px';
-      popup.style.top=Math.max(8,y)+'px';
-      popup.classList.add('anni-popup-open');
-    }
-    function closePopup(){popup.classList.remove('anni-popup-open');}
-    ideology.addEventListener('mouseenter',openPopup);
-    ideology.addEventListener('mouseleave',closePopup);
-    ideology.addEventListener('focus',openPopup);
-    ideology.addEventListener('blur',closePopup);
+    if(!found)popup.classList.remove('anni-popup-open');
   }
   function formatPoliticsRelations() {
     var sidebar=document.getElementById('stats_sidebar');
@@ -566,7 +574,7 @@ const gameplayScript = `
     }
     addTabs();addHeaderLinks();
     colourPartyLabels();
-    enableDcLeadershipHover();
+    enablePartyIdeologyHover();
     formatPoliticsRelations();
     removeObsoleteElectionHeading();
     var d=dateInfo();
@@ -608,7 +616,7 @@ const gameplayScript = `
       window.changeTab = function () {
         var result = originalChangeTab.apply(this, arguments);
         colourPartyLabels();
-        enableDcLeadershipHover();
+        enablePartyIdeologyHover();
         formatPoliticsRelations();
         removeObsoleteElectionHeading();
         return result;
