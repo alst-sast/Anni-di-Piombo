@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'msi-neo-fascism-symbol-20261201';
+const campaignAssetVersion = 'much-smaller-msi-symbol-20261201';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -155,11 +155,18 @@ body.anni-campaign-active #stats_sidebar .anni-ideology-hover-trigger {
   text-align: center;
   margin: .85rem .35rem .5rem;
 }
-#anni-ideology-hover-popup .anni-psu-popup-rose,
-#anni-ideology-hover-popup .anni-msi-popup-symbol {
+#anni-ideology-hover-popup .anni-psu-popup-rose {
   display: block;
   width: 3.75rem;
   max-width: 70%;
+  height: auto;
+  margin: .45rem auto 0;
+  object-fit: contain;
+}
+#anni-ideology-hover-popup .anni-msi-popup-symbol {
+  display: block;
+  width: 1.8rem;
+  max-width: 45%;
   height: auto;
   margin: .45rem auto 0;
   object-fit: contain;
