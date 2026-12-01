@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'all-party-ideology-hover-20261201';
+const campaignAssetVersion = 'psu-democratic-socialism-rose-20261201';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -143,6 +143,24 @@ body.anni-campaign-active #stats_sidebar .anni-ideology-hover-trigger {
 #anni-ideology-hover-popup.anni-popup-open {
   visibility: visible;
   opacity: 1;
+}
+/* PSU's ideology popup follows the reference: centred serif title and small symbol. */
+#anni-ideology-hover-popup .anni-psu-popup-title {
+  font-family: "Minion Pro", Georgia, serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #431;
+  text-align: center;
+  margin: .85rem .35rem .5rem;
+}
+#anni-ideology-hover-popup .anni-psu-popup-rose {
+  display: block;
+  width: 5.25rem;
+  max-width: 85%;
+  height: auto;
+  margin: .6rem auto 0;
+  object-fit: contain;
 }
 
 /* Hide the information bar during difficulty selection only. */
@@ -516,6 +534,19 @@ const gameplayScript = `
             }
             if(!ideology)return;
             function openPopup(){
+              // Shared box: PSU gets its requested title and rose; other parties stay empty.
+              while(popup.firstChild)popup.removeChild(popup.firstChild);
+              if(party.name==='PSU'){
+                var title=document.createElement('div');
+                title.className='anni-psu-popup-title';
+                title.textContent='Democratic Socialism';
+                var rose=document.createElement('img');
+                rose.className='anni-psu-popup-rose';
+                rose.src='assets/psu-rose.png';
+                rose.alt='PSU red rose symbol';
+                popup.appendChild(title);
+                popup.appendChild(rose);
+              }
               var rect=ideology.getBoundingClientRect();
               var width=popup.offsetWidth,height=popup.offsetHeight;
               var x=Math.max(8,Math.min(rect.left,window.innerWidth-width-8));
@@ -669,6 +700,15 @@ html = html.replace(
     return attribute + '=' + quote + asset + '?v=' + campaignAssetVersion + quote;
   }
 );
+
+/* Ship the supplied PSU rose with the generated GitHub Pages site. */
+const psuRoseSource = path.join(__dirname, '..', 'assets', 'psu-rose.png');
+const psuRoseDestination = path.join(__dirname, '..', 'out', 'html', 'assets', 'psu-rose.png');
+if (!fs.existsSync(psuRoseSource)) {
+  throw new Error('The PSU rose asset is missing: assets/psu-rose.png');
+}
+fs.mkdirSync(path.dirname(psuRoseDestination), { recursive: true });
+fs.copyFileSync(psuRoseSource, psuRoseDestination);
 
 /* Persist the modified HTML. Without this write, all injected changes are lost. */
 fs.writeFileSync(indexPath, html, 'utf8');
