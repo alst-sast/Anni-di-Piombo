@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'remove-leadership-conference-card-20261202';
+const campaignAssetVersion = 'uploaded-italy-map-background-20261202';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -102,7 +102,7 @@ const gameplayStyles = `
 <style id="anni-game-layout-style">
 /* Keep the approved three-column structure; native DendryNexus CSS supplies the skin. */
 body.anni-campaign-active {
-  background: #f3f3e3 url('https://commons.wikimedia.org/wiki/Special:FilePath/Map_of_Italy_-_1905.jpg') center center / cover fixed no-repeat;
+  background: #f3f3e3 url('assets/italy-background.webp') center center / cover fixed no-repeat;
 }
 body.anni-campaign-active .background {
   background-color: transparent;
@@ -736,6 +736,14 @@ if (!fs.existsSync(msiSymbolSource)) {
   throw new Error('The MSI symbol asset is missing: assets/msi-symbol.webp');
 }
 fs.copyFileSync(msiSymbolSource, msiSymbolDestination);
+
+/* Include the user's uploaded Italy map in the deployed game. */
+const italyBackgroundSource = path.join(__dirname, '..', 'assets', 'italy-background.webp');
+const italyBackgroundDestination = path.join(__dirname, '..', 'out', 'html', 'assets', 'italy-background.webp');
+if (!fs.existsSync(italyBackgroundSource)) {
+  throw new Error('The Italy map background is missing: assets/italy-background.webp');
+}
+fs.copyFileSync(italyBackgroundSource, italyBackgroundDestination);
 
 /* Persist the modified HTML. Without this write, all injected changes are lost. */
 fs.writeFileSync(indexPath, html, 'utf8');
