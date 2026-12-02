@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'executive-parliament-interactive-seats-20261202';
+const campaignAssetVersion = 'executive-parliament-clean-labels-20261202';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -726,9 +726,7 @@ const gameplayScript = `
     svg.setAttribute('aria-label','Semicircular parliamentary seating diagram, hover to highlight a party');
     var legend=document.createElement('div');legend.className='anni-parliament-legend';
     var detail=document.createElement('div');detail.className='anni-parliament-detail';detail.setAttribute('aria-live','polite');
-    var note=document.createElement('div');note.className='anni-parliament-note';
-    note.textContent='1963 election percentages, represented proportionally as coloured seats (illustrative, not official seat counts).';
-    panel.appendChild(switcher);panel.appendChild(svg);panel.appendChild(legend);panel.appendChild(detail);panel.appendChild(note);
+    panel.appendChild(switcher);panel.appendChild(svg);panel.appendChild(legend);panel.appendChild(detail);
     var anchor=container.querySelector('h1,h2,h3');
     if(anchor&&anchor.nextSibling)container.insertBefore(panel,anchor.nextSibling);
     else container.insertBefore(panel,container.firstChild);
@@ -756,7 +754,7 @@ const gameplayScript = `
         item.node.classList.toggle('anni-dimmed',!!id&&item.party!==id);
         item.node.classList.toggle('anni-highlighted',!!id&&item.party===id);
       });
-      if(!id){detail.textContent='Hover over a seat or party name to highlight its seats.';return;}
+      if(!id){detail.textContent='';return;}
       var index=parties.findIndex(function(p){return p.id===id;});
       detail.textContent=parties[index].name+': '+houses[selectedHouse].shares[index].toFixed(1)+'%';
     }
