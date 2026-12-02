@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'restore-original-italy-map-20261202';
+const campaignAssetVersion = 'restore-pre-map-background-and-header-bar-20261202';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -102,7 +102,7 @@ const gameplayStyles = `
 <style id="anni-game-layout-style">
 /* Keep the approved three-column structure; native DendryNexus CSS supplies the skin. */
 body.anni-campaign-active {
-  background: #f3f3e3 url('assets/italy-background.webp') center center / cover fixed no-repeat;
+  background: #f3f3e3 url('https://commons.wikimedia.org/wiki/Special:FilePath/Map_of_Italy_-_1905.jpg') center center / cover fixed no-repeat;
 }
 body.anni-campaign-active .background {
   background-color: transparent;
@@ -242,7 +242,10 @@ body.anni-campaign-active header {
   max-width: none;
   box-sizing: border-box;
   margin: 0;
-  padding: .25rem .8rem;
+  padding: .3rem .8rem;
+  background: #f3f3f3;
+  border-bottom: 1px solid #999;
+  box-shadow: 0 2px 6px rgba(0,0,0,.18);
 }
 body.anni-campaign-active header h1,
 body.anni-campaign-active header h2 { display: none; }
