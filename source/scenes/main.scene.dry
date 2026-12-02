@@ -293,13 +293,6 @@ is-pinned-card: true
 tags: executive
 new-page: true
 
-= Parliamentary Composition
-
-1963 general election baseline. Hover over the coloured seats or party names to highlight a party.
-
-- @monthly_briefing: Return to the campaign
-- @advance_month: Advance to the next month
-
 @advance_month
 title: Next Month
 new-page: true
