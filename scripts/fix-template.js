@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'uploaded-italy-map-background-20261202';
+const campaignAssetVersion = 'hires-italy-relief-map-20261202';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -102,7 +102,13 @@ const gameplayStyles = `
 <style id="anni-game-layout-style">
 /* Keep the approved three-column structure; native DendryNexus CSS supplies the skin. */
 body.anni-campaign-active {
-  background: #f3f3e3 url('assets/italy-background.webp') center center / cover fixed no-repeat;
+  background-color: #f3f3e3;
+  /* Full-resolution 1967 Italy map; retain the uploaded version as an offline fallback. */
+  background-image: url('https://vizcart.io/cdn/shop/files/01-italy-topo-1967.jpg?crop=center&height=1860&v=1719500019&width=1860'), url('assets/italy-background.webp');
+  background-position: center center;
+  background-size: cover;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
 }
 body.anni-campaign-active .background {
   background-color: transparent;
