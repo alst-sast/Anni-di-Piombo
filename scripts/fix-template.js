@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'executive-parliament-clean-labels-20261202';
+const campaignAssetVersion = 'executive-large-semicircle-seats-20261202';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -721,7 +721,7 @@ const gameplayScript = `
     var switcher=document.createElement('div');switcher.className='anni-parliament-switch';
     var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('class','anni-parliament-svg');
-    svg.setAttribute('viewBox','0 0 640 300');
+    svg.setAttribute('viewBox','0 0 640 315');
     svg.setAttribute('role','img');
     svg.setAttribute('aria-label','Semicircular parliamentary seating diagram, hover to highlight a party');
     var legend=document.createElement('div');legend.className='anni-parliament-legend';
@@ -765,20 +765,22 @@ const gameplayScript = `
       switcher.querySelectorAll('button').forEach(function(btn){btn.setAttribute('aria-pressed',String(btn.dataset.house===house));});
       var data=houses[house];
       svg.setAttribute('aria-label',data.label+' parliamentary seating diagram');
-      // Allocate each concentric row's seats in the same party order so colours form sectors.
-      var rows=house==='chamber'?10:8;
+      // Use larger, evenly spaced dots in concentric semicircular arcs, like the reference.
+      // This is a proportional visualisation, not one dot per actual parliamentary seat.
+      var rows=house==='chamber'?9:8;
+      var visualSeats=house==='chamber'?360:250;
       var weights=[],weightSum=0;
-      for(var row=0;row<rows;row++){var radius=91+row*(164/(rows-1));weights.push(radius);weightSum+=radius;}
-      var allocations=weights.map(function(w){return Math.floor(data.total*w/weightSum);});
-      var remainder=data.total-allocations.reduce(function(a,b){return a+b;},0);
+      for(var row=0;row<rows;row++){var radius=95+row*(165/(rows-1));weights.push(radius);weightSum+=radius;}
+      var allocations=weights.map(function(w){return Math.floor(visualSeats*w/weightSum);});
+      var remainder=visualSeats-allocations.reduce(function(a,b){return a+b;},0);
       for(var rr=rows-1;remainder>0;rr=(rr-1+rows)%rows,remainder--)allocations[rr]++;
       var ns='http://www.w3.org/2000/svg';
       for(var r=0;r<rows;r++){
-        var count=allocations[r],rad=91+r*(164/(rows-1));
+        var count=allocations[r],rad=95+r*(165/(rows-1));
         for(var k=0;k<count;k++){
           var position=(k+.5)/count;
           var angle=Math.PI*(1-position);
-          var x=320+rad*Math.cos(angle),y=276-rad*Math.sin(angle);
+          var x=320+rad*Math.cos(angle),y=288-rad*Math.sin(angle);
           var sharePosition=position*100,cumulative=0,index=parties.length-1;
           for(var p=0;p<parties.length;p++){
             cumulative+=data.shares[p];
@@ -786,7 +788,7 @@ const gameplayScript = `
           }
           var circle=document.createElementNS(ns,'circle');
           circle.setAttribute('cx',x.toFixed(2));circle.setAttribute('cy',y.toFixed(2));
-          circle.setAttribute('r',house==='chamber'?'3.55':'4.3');
+          circle.setAttribute('r',house==='chamber'?'6.1':'6.6');
           circle.setAttribute('fill',parties[index].color);
           circle.setAttribute('class','anni-seat');
           circle.setAttribute('data-party',parties[index].id);
