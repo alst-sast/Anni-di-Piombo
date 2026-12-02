@@ -84,7 +84,6 @@ is-hand: true
 max-cards: 4
 
 - @policy_deck
-- @leadership_deck
 - #advance_month
 
 @policy_deck
@@ -94,34 +93,6 @@ is-deck: true
 card-image: https://commons.wikimedia.org/wiki/Special:FilePath/Tessera_PCI_1961.jpg
 
 - #policy_deck
-
-@leadership_deck
-title: Inter-party Leadership
-subtitle: Choose the PCI's internal political line
-is-deck: true
-card-image: https://immaginidelnovecento.fondazionegramsci.org/image-h/HD1/2010-07-05/imgs/000055.jpg
-
-- #leadership_deck
-
-@leadership_conference
-title: Leadership Conference
-subtitle: Debate the future direction of the PCI
-card-image: https://immaginidelnovecento.fondazionegramsci.org/image-h/HD1/2010-07-05/imgs/000055.jpg
-is-card: true
-new-page: true
-choose-if: resources >= 1
-tags: leadership_deck
-
-A meeting of the national leadership has been called to reconsider the balance between the Centre, Right, Left and Orthodox currents within the PCI.
-
-Choose the political line that should guide the PCI. Changing the leadership balance costs one party resource. Your decision will remain in force until you choose to reshuffle the leadership again.
-
-Photograph: XII Congresso nazionale del PCI, Bologna, February 1969 — Fondazione Gramsci, Archivio fotografico.
-
-- @set_centre: Centre
-- @set_right: Right
-- @set_left: Left
-- @set_orthodox: Orthodox
 
 @set_right
 title: Right
