@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'much-smaller-msi-symbol-20261201';
+const campaignAssetVersion = 'remove-leadership-conference-card-20261202';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
