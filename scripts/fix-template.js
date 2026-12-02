@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'restore-pre-map-background-and-header-bar-20261202';
+const campaignAssetVersion = 'executive-parliament-interactive-seats-20261202';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -107,6 +107,98 @@ body.anni-campaign-active {
 body.anni-campaign-active .background {
   background-color: transparent;
   background-image: none;
+}
+
+
+/* Germany-to-Save-style interactive semicircular parliamentary seating chart. */
+body.anni-campaign-active #anni-parliament-panel {
+  max-width: 100%;
+  margin: 1rem auto 1.4rem;
+  padding: .75rem .5rem 1rem;
+  background: #f3f3f3;
+  border: 1px solid #aaa;
+  text-align: center;
+}
+#anni-parliament-panel .anni-parliament-switch {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-bottom: .4rem;
+}
+#anni-parliament-panel .anni-parliament-switch button {
+  font: inherit;
+  font-size: .85em;
+  padding: .25rem .5rem;
+  cursor: pointer;
+  background: #e4e4e4;
+  border: 1px solid #999;
+  color: #382d1c;
+}
+#anni-parliament-panel .anni-parliament-switch button[aria-pressed="true"] {
+  background: #fff;
+  border-color: #473920;
+  font-weight: bold;
+}
+#anni-parliament-panel .anni-parliament-svg {
+  display: block;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  overflow: visible;
+}
+#anni-parliament-panel .anni-seat {
+  cursor: pointer;
+  transition: opacity .13s ease, stroke-width .13s ease;
+}
+#anni-parliament-panel .anni-seat.anni-dimmed { opacity: .16; }
+#anni-parliament-panel .anni-seat.anni-highlighted {
+  stroke: #21170d;
+  stroke-width: 1.5;
+  opacity: 1;
+}
+#anni-parliament-panel .anni-parliament-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .3rem .75rem;
+  margin-top: .2rem;
+}
+#anni-parliament-panel .anni-parliament-party {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  padding: .1rem .2rem;
+  border: 0;
+  background: transparent;
+  color: #392c1d;
+  cursor: pointer;
+  font: inherit;
+  font-size: .85em;
+}
+#anni-parliament-panel .anni-parliament-party:focus-visible {
+  outline: 2px solid #45371c;
+}
+#anni-parliament-panel .anni-parliament-party.anni-dimmed { opacity: .35; }
+#anni-parliament-panel .anni-parliament-party.anni-highlighted {
+  text-decoration: underline;
+  font-weight: bold;
+}
+#anni-parliament-panel .anni-parliament-swatch {
+  width: .7rem;
+  height: .7rem;
+  display: inline-block;
+  border: 1px solid rgba(0,0,0,.22);
+}
+#anni-parliament-panel .anni-parliament-detail {
+  min-height: 1.4em;
+  font-size: .9em;
+  margin: .35rem 0 0;
+}
+#anni-parliament-panel .anni-parliament-note {
+  margin-top: .3rem;
+  font-size: .78em;
+  color: #655b4e;
 }
 
 /* Party-name highlights, matching the colour-coded party labels in Germany to Save. */
@@ -614,6 +706,123 @@ const gameplayScript = `
       }
     });
   }
+
+  function renderParliament() {
+    var container=document.getElementById('content');
+    if(!container)return;
+    var existing=document.getElementById('anni-parliament-panel');
+    if(sceneId()!=='main.executive'){
+      if(existing)existing.remove();
+      return;
+    }
+    if(existing)return;
+    var panel=document.createElement('section');
+    panel.id='anni-parliament-panel';
+    var switcher=document.createElement('div');switcher.className='anni-parliament-switch';
+    var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('class','anni-parliament-svg');
+    svg.setAttribute('viewBox','0 0 640 300');
+    svg.setAttribute('role','img');
+    svg.setAttribute('aria-label','Semicircular parliamentary seating diagram, hover to highlight a party');
+    var legend=document.createElement('div');legend.className='anni-parliament-legend';
+    var detail=document.createElement('div');detail.className='anni-parliament-detail';detail.setAttribute('aria-live','polite');
+    var note=document.createElement('div');note.className='anni-parliament-note';
+    note.textContent='1963 election percentages, represented proportionally as coloured seats (illustrative, not official seat counts).';
+    panel.appendChild(switcher);panel.appendChild(svg);panel.appendChild(legend);panel.appendChild(detail);panel.appendChild(note);
+    var anchor=container.querySelector('h1,h2,h3');
+    if(anchor&&anchor.nextSibling)container.insertBefore(panel,anchor.nextSibling);
+    else container.insertBefore(panel,container.firstChild);
+    var parties=[
+      {id:'PCI',name:'PCI',color:'#C62828'},
+      {id:'PSI',name:'PSI',color:'#F04870'},
+      {id:'PSDI',name:'PSDI',color:'#F4A09D'},
+      {id:'Others',name:'Others',color:'#409B70'},
+      {id:'DC',name:'DC',color:'#9ED6F4'},
+      {id:'PLI',name:'PLI',color:'#4779C9'},
+      {id:'MSI',name:'MSI',color:'#343434'}
+    ];
+    var houses={
+      chamber:{label:'Chamber of Deputies',total:630,shares:[25.3,13.8,6.1,4.4,38.3,7.0,5.1]},
+      senate:{label:'Senate of the Republic',total:315,shares:[25.2,14.0,6.4,5.2,36.5,7.4,5.3]}
+    };
+    var selectedHouse='chamber',selectedParty=null,seatNodes=[],legendNodes=[];
+    function selectParty(id){
+      selectedParty=id;
+      seatNodes.forEach(function(item){
+        item.node.classList.toggle('anni-dimmed',!!id&&item.party!==id);
+        item.node.classList.toggle('anni-highlighted',!!id&&item.party===id);
+      });
+      legendNodes.forEach(function(item){
+        item.node.classList.toggle('anni-dimmed',!!id&&item.party!==id);
+        item.node.classList.toggle('anni-highlighted',!!id&&item.party===id);
+      });
+      if(!id){detail.textContent='Hover over a seat or party name to highlight its seats.';return;}
+      var index=parties.findIndex(function(p){return p.id===id;});
+      detail.textContent=parties[index].name+': '+houses[selectedHouse].shares[index].toFixed(1)+'%';
+    }
+    function paint(house){
+      selectedHouse=house;selectedParty=null;seatNodes=[];legendNodes=[];
+      while(svg.firstChild)svg.removeChild(svg.firstChild);
+      legend.textContent='';
+      switcher.querySelectorAll('button').forEach(function(btn){btn.setAttribute('aria-pressed',String(btn.dataset.house===house));});
+      var data=houses[house];
+      svg.setAttribute('aria-label',data.label+' parliamentary seating diagram');
+      // Allocate each concentric row's seats in the same party order so colours form sectors.
+      var rows=house==='chamber'?10:8;
+      var weights=[],weightSum=0;
+      for(var row=0;row<rows;row++){var radius=91+row*(164/(rows-1));weights.push(radius);weightSum+=radius;}
+      var allocations=weights.map(function(w){return Math.floor(data.total*w/weightSum);});
+      var remainder=data.total-allocations.reduce(function(a,b){return a+b;},0);
+      for(var rr=rows-1;remainder>0;rr=(rr-1+rows)%rows,remainder--)allocations[rr]++;
+      var ns='http://www.w3.org/2000/svg';
+      for(var r=0;r<rows;r++){
+        var count=allocations[r],rad=91+r*(164/(rows-1));
+        for(var k=0;k<count;k++){
+          var position=(k+.5)/count;
+          var angle=Math.PI*(1-position);
+          var x=320+rad*Math.cos(angle),y=276-rad*Math.sin(angle);
+          var sharePosition=position*100,cumulative=0,index=parties.length-1;
+          for(var p=0;p<parties.length;p++){
+            cumulative+=data.shares[p];
+            if(sharePosition<cumulative){index=p;break;}
+          }
+          var circle=document.createElementNS(ns,'circle');
+          circle.setAttribute('cx',x.toFixed(2));circle.setAttribute('cy',y.toFixed(2));
+          circle.setAttribute('r',house==='chamber'?'3.55':'4.3');
+          circle.setAttribute('fill',parties[index].color);
+          circle.setAttribute('class','anni-seat');
+          circle.setAttribute('data-party',parties[index].id);
+          var title=document.createElementNS(ns,'title');
+          title.textContent=parties[index].name+' — '+data.shares[index].toFixed(1)+'%';
+          circle.appendChild(title);
+          circle.addEventListener('mouseenter',(function(id){return function(){selectParty(id);};})(parties[index].id));
+          circle.addEventListener('mouseleave',function(){selectParty(null);});
+          svg.appendChild(circle);
+          seatNodes.push({node:circle,party:parties[index].id});
+        }
+      }
+      parties.forEach(function(p,i){
+        var btn=document.createElement('button');btn.type='button';btn.className='anni-parliament-party';
+        btn.setAttribute('aria-label',p.name+', '+data.shares[i].toFixed(1)+' percent');
+        var swatch=document.createElement('span');swatch.className='anni-parliament-swatch';swatch.style.backgroundColor=p.color;
+        var label=document.createElement('span');label.textContent=p.name+' '+data.shares[i].toFixed(1)+'%';
+        btn.appendChild(swatch);btn.appendChild(label);
+        btn.addEventListener('mouseenter',function(){selectParty(p.id);});
+        btn.addEventListener('mouseleave',function(){selectParty(null);});
+        btn.addEventListener('focus',function(){selectParty(p.id);});
+        btn.addEventListener('blur',function(){selectParty(null);});
+        legend.appendChild(btn);legendNodes.push({node:btn,party:p.id});
+      });
+      selectParty(null);
+    }
+    [['chamber','Chamber of Deputies'],['senate','Senate of the Republic']].forEach(function(item){
+      var button=document.createElement('button');button.type='button';button.textContent=item[1];button.dataset.house=item[0];
+      button.addEventListener('click',function(){paint(item[0]);});
+      switcher.appendChild(button);
+    });
+    paint('chamber');
+  }
+
   function sync() {
     var s=sceneId(),active=isCampaign(s);
     document.body.classList.toggle('anni-difficulty-selection', s==='main.party_select' || s==='party_select');
@@ -633,6 +842,7 @@ const gameplayScript = `
     var d=dateInfo();
     addProfile(d);
     addDateHeading(d);
+    renderParliament();
   }
   function hookEngineNavigation(engine) {
     try {
