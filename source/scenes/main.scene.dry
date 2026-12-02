@@ -84,7 +84,7 @@ is-hand: true
 max-cards: 4
 
 - @policy_deck
-- #advance_month
+- #executive
 
 @policy_deck
 title: Party Affairs
@@ -285,12 +285,22 @@ A party conference establishes a shared line for the next stage of the campaign.
 
 - @monthly_briefing: Return to government
 
-@advance_month
+@executive
 title: Executive
-subtitle: Advance the campaign by one month
+subtitle: View the parliamentary composition
 card-image: https://commons.wikimedia.org/wiki/Special:FilePath/Governo_Fanfani_IV.jpg
 is-pinned-card: true
-tags: advance_month
+new-page: true
+
+= Parliamentary Composition
+
+1963 general election baseline. Hover over the coloured seats or party names to highlight a party.
+
+- @monthly_briefing: Return to the campaign
+- @advance_month: Advance to the next month
+
+@advance_month
+title: Next Month
 new-page: true
 on-arrival: {!
 /* Resolve the month that is ending before advancing the calendar. */
