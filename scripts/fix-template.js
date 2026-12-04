@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'executive-large-semicircle-seats-20261202';
+const campaignAssetVersion = 'pri-radicalism-symbol-20261205';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -209,6 +209,7 @@ body.anni-campaign-active #stats_sidebar .anni-party-pci { color: #C62828; }
 body.anni-campaign-active #stats_sidebar .anni-party-psu { color: #FF4040; }
 body.anni-campaign-active #stats_sidebar .anni-party-psiup { color: #914747; }
 body.anni-campaign-active #stats_sidebar .anni-party-dc { color: #C8A2C8; }
+body.anni-campaign-active #stats_sidebar .anni-party-pri { color: #238A48; }
 body.anni-campaign-active #stats_sidebar .anni-party-pli { color: #4779C9; }
 body.anni-campaign-active #stats_sidebar .anni-party-pdium { color: #7851A9; }
 body.anni-campaign-active #stats_sidebar .anni-party-msi { color: #343434; }
@@ -238,7 +239,8 @@ body.anni-campaign-active #stats_sidebar .anni-ideology-hover-trigger {
 }
 /* PSU's ideology popup follows the reference: centred serif title and small symbol. */
 #anni-ideology-hover-popup .anni-psu-popup-title,
-#anni-ideology-hover-popup .anni-msi-popup-title {
+#anni-ideology-hover-popup .anni-msi-popup-title,
+#anni-ideology-hover-popup .anni-pri-popup-title {
   font-family: "Minion Pro", Georgia, serif;
   font-size: 1.1rem;
   font-weight: 700;
@@ -248,6 +250,14 @@ body.anni-campaign-active #stats_sidebar .anni-ideology-hover-trigger {
   margin: .85rem .35rem .5rem;
 }
 #anni-ideology-hover-popup .anni-psu-popup-rose {
+  display: block;
+  width: 3.75rem;
+  max-width: 70%;
+  height: auto;
+  margin: .45rem auto 0;
+  object-fit: contain;
+}
+#anni-ideology-hover-popup .anni-pri-popup-symbol {
   display: block;
   width: 3.75rem;
   max-width: 70%;
@@ -602,6 +612,7 @@ const gameplayScript = `
       {name:'PCI',ideology:'Italian Socialism'},
       {name:'PSU',ideology:'Democratic Socialism'},
       {name:'PSIUP',ideology:'Left Socialism'},
+      {name:'PRI',ideology:'Radicalism'},
       {name:'PLI',ideology:'Social Liberalism'},
       {name:'MSI',ideology:'Neo-fascism'},
       {name:'PDIUM',ideology:'Monarchism'}
@@ -650,6 +661,16 @@ const gameplayScript = `
                 rose.alt='PSU red rose symbol';
                 popup.appendChild(title);
                 popup.appendChild(rose);
+              }else if(party.name==='PRI'){
+                var priTitle=document.createElement('div');
+                priTitle.className='anni-pri-popup-title';
+                priTitle.textContent='Radicalism';
+                var priSymbol=document.createElement('img');
+                priSymbol.className='anni-pri-popup-symbol';
+                priSymbol.src='assets/pri-symbol.webp';
+                priSymbol.alt='PRI supplied red symbol';
+                popup.appendChild(priTitle);
+                popup.appendChild(priSymbol);
               }else if(party.name==='MSI'){
                 var msiTitle=document.createElement('div');
                 msiTitle.className='anni-msi-popup-title';
@@ -949,6 +970,14 @@ if (!fs.existsSync(msiSymbolSource)) {
   throw new Error('The MSI symbol asset is missing: assets/msi-symbol.webp');
 }
 fs.copyFileSync(msiSymbolSource, msiSymbolDestination);
+
+/* Include the user's PRI symbol in the built game. */
+const priSymbolSource = path.join(__dirname, '..', 'assets', 'pri-symbol.webp');
+const priSymbolDestination = path.join(__dirname, '..', 'out', 'html', 'assets', 'pri-symbol.webp');
+if (!fs.existsSync(priSymbolSource)) {
+  throw new Error('The PRI symbol asset is missing: assets/pri-symbol.webp');
+}
+fs.copyFileSync(priSymbolSource, priSymbolDestination);
 
 /* Include the user's uploaded Italy map in the deployed game. */
 const italyBackgroundSource = path.join(__dirname, '..', 'assets', 'italy-background.webp');
