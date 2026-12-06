@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'pri-radicalism-symbol-20261205';
+const campaignAssetVersion = 'correct-1963-chamber-seats-20261206';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -758,11 +758,13 @@ const gameplayScript = `
       {id:'Others',name:'Others',color:'#409B70'},
       {id:'DC',name:'DC',color:'#9ED6F4'},
       {id:'PLI',name:'PLI',color:'#4779C9'},
-      {id:'MSI',name:'MSI',color:'#343434'}
+      {id:'MSI',name:'MSI',color:'#343434'},
+      {id:'PDIUM',name:'PDIUM',color:'#7851A9'},
+      {id:'PRI',name:'PRI',color:'#238A48'}
     ];
     var houses={
-      chamber:{label:'Chamber of Deputies',total:630,shares:[25.3,13.8,6.1,4.4,38.3,7.0,5.1]},
-      senate:{label:'Senate of the Republic',total:315,shares:[25.2,14.0,6.4,5.2,36.5,7.4,5.3]}
+      chamber:{label:'Chamber of Deputies',total:630,seats:[166,87,33,4,260,39,27,8,6],votes:[25.26,13.84,6.10,null,38.28,6.97,5.11,1.75,1.37]},
+      senate:{label:'Senate of the Republic',total:315,shares:[25.2,14.0,6.4,5.2,36.5,7.4,5.3,0,0]}
     };
     var selectedHouse='chamber',selectedParty=null,seatNodes=[],legendNodes=[];
     function selectParty(id){
@@ -777,7 +779,8 @@ const gameplayScript = `
       });
       if(!id){detail.textContent='';return;}
       var index=parties.findIndex(function(p){return p.id===id;});
-      detail.textContent=parties[index].name+': '+houses[selectedHouse].shares[index].toFixed(1)+'%';
+      var h=houses[selectedHouse];
+      detail.textContent=selectedHouse==='chamber' ? parties[index].name+': '+h.seats[index]+' seats ('+(h.seats[index]/h.total*100).toFixed(1)+'% of seats)'+(h.votes[index]===null?'':' · '+h.votes[index].toFixed(2)+'% of votes') : parties[index].name+': '+h.shares[index].toFixed(1)+'% (earlier Senate figures)';
     }
     function paint(house){
       selectedHouse=house;selectedParty=null;seatNodes=[];legendNodes=[];
@@ -788,8 +791,8 @@ const gameplayScript = `
       svg.setAttribute('aria-label',data.label+' parliamentary seating diagram');
       // Use larger, evenly spaced dots in concentric semicircular arcs, like the reference.
       // This is a proportional visualisation, not one dot per actual parliamentary seat.
-      var rows=house==='chamber'?9:8;
-      var visualSeats=house==='chamber'?360:250;
+      var rows=house==='chamber'?14:8;
+      var visualSeats=house==='chamber'?630:250;
       var weights=[],weightSum=0;
       for(var row=0;row<rows;row++){var radius=95+row*(165/(rows-1));weights.push(radius);weightSum+=radius;}
       var allocations=weights.map(function(w){return Math.floor(visualSeats*w/weightSum);});
@@ -803,18 +806,26 @@ const gameplayScript = `
           var angle=Math.PI*(1-position);
           var x=320+rad*Math.cos(angle),y=288-rad*Math.sin(angle);
           var sharePosition=position*100,cumulative=0,index=parties.length-1;
-          for(var p=0;p<parties.length;p++){
-            cumulative+=data.shares[p];
-            if(sharePosition<cumulative){index=p;break;}
+          if(house==='chamber'){
+            var seatNumber=seatNodes.length,used=0;
+            for(var p=0;p<parties.length;p++){
+              used+=data.seats[p];
+              if(seatNumber<used){index=p;break;}
+            }
+          }else{
+            for(var p=0;p<parties.length;p++){
+              cumulative+=data.shares[p];
+              if(sharePosition<cumulative){index=p;break;}
+            }
           }
           var circle=document.createElementNS(ns,'circle');
           circle.setAttribute('cx',x.toFixed(2));circle.setAttribute('cy',y.toFixed(2));
-          circle.setAttribute('r',house==='chamber'?'6.1':'6.6');
+          circle.setAttribute('r',house==='chamber'?'3.7':'6.6');
           circle.setAttribute('fill',parties[index].color);
           circle.setAttribute('class','anni-seat');
           circle.setAttribute('data-party',parties[index].id);
           var title=document.createElementNS(ns,'title');
-          title.textContent=parties[index].name+' — '+data.shares[index].toFixed(1)+'%';
+          title.textContent=house==='chamber' ? parties[index].name+' — '+data.seats[index]+' seats' : parties[index].name+' — '+data.shares[index].toFixed(1)+'%';
           circle.appendChild(title);
           circle.addEventListener('mouseenter',(function(id){return function(){selectParty(id);};})(parties[index].id));
           circle.addEventListener('mouseleave',function(){selectParty(null);});
@@ -824,9 +835,9 @@ const gameplayScript = `
       }
       parties.forEach(function(p,i){
         var btn=document.createElement('button');btn.type='button';btn.className='anni-parliament-party';
-        btn.setAttribute('aria-label',p.name+', '+data.shares[i].toFixed(1)+' percent');
+        btn.setAttribute('aria-label',house==='chamber' ? p.name+', '+data.seats[i]+' seats' : p.name+', '+data.shares[i].toFixed(1)+' percent');
         var swatch=document.createElement('span');swatch.className='anni-parliament-swatch';swatch.style.backgroundColor=p.color;
-        var label=document.createElement('span');label.textContent=p.name+' '+data.shares[i].toFixed(1)+'%';
+        var label=document.createElement('span');label.textContent=house==='chamber' ? p.name+' '+data.seats[i] : p.name+' '+data.shares[i].toFixed(1)+'%';
         btn.appendChild(swatch);btn.appendChild(label);
         btn.addEventListener('mouseenter',function(){selectParty(p.id);});
         btn.addEventListener('mouseleave',function(){selectParty(null);});
