@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'chamber-630-radial-party-sectors-20261206';
+const campaignAssetVersion = 'executive-pri-left-grey-others-colon-20261206';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -755,16 +755,16 @@ const gameplayScript = `
       {id:'PCI',name:'PCI',color:'#C62828'},
       {id:'PSI',name:'PSI',color:'#F04870'},
       {id:'PSDI',name:'PSDI',color:'#F4A09D'},
-      {id:'Others',name:'Others',color:'#409B70'},
+      {id:'PRI',name:'PRI',color:'#238A48'},
       {id:'DC',name:'DC',color:'#9ED6F4'},
       {id:'PLI',name:'PLI',color:'#4779C9'},
       {id:'MSI',name:'MSI',color:'#343434'},
       {id:'PDIUM',name:'PDIUM',color:'#7851A9'},
-      {id:'PRI',name:'PRI',color:'#238A48'}
+      {id:'Others',name:'Others',color:'#888888'}
     ];
     var houses={
-      chamber:{label:'Chamber of Deputies',total:630,seats:[166,87,33,4,260,39,27,8,6],votes:[25.26,13.84,6.10,null,38.28,6.97,5.11,1.75,1.37]},
-      senate:{label:'Senate of the Republic',total:315,shares:[25.2,14.0,6.4,5.2,36.5,7.4,5.3,0,0]}
+      chamber:{label:'Chamber of Deputies',total:630,seats:[166,87,33,6,260,39,27,8,4],votes:[25.26,13.84,6.10,1.37,38.28,6.97,5.11,1.75,null]},
+      senate:{label:'Senate of the Republic',total:315,shares:[25.2,14.0,6.4,0,36.5,7.4,5.3,0,5.2]}
     };
     var selectedHouse='chamber',selectedParty=null,seatNodes=[],legendNodes=[];
     function selectParty(id){
@@ -850,7 +850,7 @@ const gameplayScript = `
         var btn=document.createElement('button');btn.type='button';btn.className='anni-parliament-party';
         btn.setAttribute('aria-label',house==='chamber' ? p.name+', '+data.seats[i]+' seats' : p.name+', '+data.shares[i].toFixed(1)+' percent');
         var swatch=document.createElement('span');swatch.className='anni-parliament-swatch';swatch.style.backgroundColor=p.color;
-        var label=document.createElement('span');label.textContent=house==='chamber' ? p.name+' '+data.seats[i] : p.name+' '+data.shares[i].toFixed(1)+'%';
+        var label=document.createElement('span');label.textContent=house==='chamber' ? p.name+': '+data.seats[i] : p.name+': '+data.shares[i].toFixed(1)+'%';
         btn.appendChild(swatch);btn.appendChild(label);
         btn.addEventListener('mouseenter',function(){selectParty(p.id);});
         btn.addEventListener('mouseleave',function(){selectParty(null);});
