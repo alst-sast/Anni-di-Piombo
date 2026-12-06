@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'executive-pri-left-grey-others-colon-20261206';
+const campaignAssetVersion = 'executive-remove-others-20261206';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -759,12 +759,11 @@ const gameplayScript = `
       {id:'DC',name:'DC',color:'#9ED6F4'},
       {id:'PLI',name:'PLI',color:'#4779C9'},
       {id:'MSI',name:'MSI',color:'#343434'},
-      {id:'PDIUM',name:'PDIUM',color:'#7851A9'},
-      {id:'Others',name:'Others',color:'#888888'}
+      {id:'PDIUM',name:'PDIUM',color:'#7851A9'}
     ];
     var houses={
-      chamber:{label:'Chamber of Deputies',total:630,seats:[166,87,33,6,260,39,27,8,4],votes:[25.26,13.84,6.10,1.37,38.28,6.97,5.11,1.75,null]},
-      senate:{label:'Senate of the Republic',total:315,shares:[25.2,14.0,6.4,0,36.5,7.4,5.3,0,5.2]}
+      chamber:{label:'Chamber of Deputies',total:630,seats:[166,87,33,6,260,39,27,8],votes:[25.26,13.84,6.10,1.37,38.28,6.97,5.11,1.75]},
+      senate:{label:'Senate of the Republic',total:315,shares:[25.2,14.0,6.4,0,36.5,7.4,5.3,0]}
     };
     var selectedHouse='chamber',selectedParty=null,seatNodes=[],legendNodes=[];
     function selectParty(id){
@@ -791,7 +790,7 @@ const gameplayScript = `
       svg.setAttribute('aria-label',data.label+' parliamentary seating diagram');
       // Chamber: one dot per actual seat, arranged in continuous party wedges.
       var rows=house==='chamber'?14:8;
-      var visualSeats=house==='chamber'?630:250;
+      var visualSeats=house==='chamber'?626:250;
       var innerRadius=house==='chamber'?70:95;
       var outerRadius=house==='chamber'?278:260;
       var weights=[],weightSum=0;
@@ -820,11 +819,14 @@ const gameplayScript = `
           for(var n=0;n<data.seats[i];n++)sorted[seatOffset++].partyIndex=i;
         });
       }else{
+        // The Senate's previously modelled "Others" share is omitted, not
+        // assigned to another party. Spread only the displayed shares.
+        var namedTotal=data.shares.reduce(function(sum,share){return sum+share;},0);
         sorted.forEach(function(seat){
           var cumulative=0,index=parties.length-1;
           for(var p=0;p<parties.length;p++){
             cumulative+=data.shares[p];
-            if(seat.position*100<cumulative){index=p;break;}
+            if(seat.position*namedTotal<cumulative){index=p;break;}
           }
           seat.partyIndex=index;
         });
