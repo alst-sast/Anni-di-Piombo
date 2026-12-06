@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'executive-remove-others-20261206';
+const campaignAssetVersion = 'chamber-reference-arc-geometry-20261206';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -788,11 +788,12 @@ const gameplayScript = `
       switcher.querySelectorAll('button').forEach(function(btn){btn.setAttribute('aria-pressed',String(btn.dataset.house===house));});
       var data=houses[house];
       svg.setAttribute('aria-label',data.label+' parliamentary seating diagram');
-      // Chamber: one dot per actual seat, arranged in continuous party wedges.
+      // Chamber: dense concentric arcs with a broad open centre, matching the supplied reference.
+      // Preserve one dot for each of the 626 named-party seats and the exact party wedges.
       var rows=house==='chamber'?14:8;
       var visualSeats=house==='chamber'?626:250;
-      var innerRadius=house==='chamber'?70:95;
-      var outerRadius=house==='chamber'?278:260;
+      var innerRadius=house==='chamber'?120:95;
+      var outerRadius=house==='chamber'?285:260;
       var weights=[],weightSum=0;
       for(var row=0;row<rows;row++){
         var radius=innerRadius+row*((outerRadius-innerRadius)/(rows-1));
@@ -836,7 +837,7 @@ const gameplayScript = `
         var index=seat.partyIndex;
         var circle=document.createElementNS(ns,'circle');
         circle.setAttribute('cx',seat.x.toFixed(2));circle.setAttribute('cy',seat.y.toFixed(2));
-        circle.setAttribute('r',house==='chamber'?'5.35':'6.6');
+        circle.setAttribute('r',house==='chamber'?'5.75':'6.6');
         circle.setAttribute('fill',parties[index].color);
         circle.setAttribute('class','anni-seat');
         circle.setAttribute('data-party',parties[index].id);
