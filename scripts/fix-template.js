@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'correct-1963-chamber-seats-20261206';
+const campaignAssetVersion = 'chamber-630-radial-party-sectors-20261206';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -742,7 +742,7 @@ const gameplayScript = `
     var switcher=document.createElement('div');switcher.className='anni-parliament-switch';
     var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('class','anni-parliament-svg');
-    svg.setAttribute('viewBox','0 0 640 315');
+    svg.setAttribute('viewBox','0 0 640 318');
     svg.setAttribute('role','img');
     svg.setAttribute('aria-label','Semicircular parliamentary seating diagram, hover to highlight a party');
     var legend=document.createElement('div');legend.className='anni-parliament-legend';
@@ -789,50 +789,63 @@ const gameplayScript = `
       switcher.querySelectorAll('button').forEach(function(btn){btn.setAttribute('aria-pressed',String(btn.dataset.house===house));});
       var data=houses[house];
       svg.setAttribute('aria-label',data.label+' parliamentary seating diagram');
-      // Use larger, evenly spaced dots in concentric semicircular arcs, like the reference.
-      // This is a proportional visualisation, not one dot per actual parliamentary seat.
+      // Chamber: one dot per actual seat, arranged in continuous party wedges.
       var rows=house==='chamber'?14:8;
       var visualSeats=house==='chamber'?630:250;
+      var innerRadius=house==='chamber'?70:95;
+      var outerRadius=house==='chamber'?278:260;
       var weights=[],weightSum=0;
-      for(var row=0;row<rows;row++){var radius=95+row*(165/(rows-1));weights.push(radius);weightSum+=radius;}
+      for(var row=0;row<rows;row++){
+        var radius=innerRadius+row*((outerRadius-innerRadius)/(rows-1));
+        weights.push(radius);weightSum+=radius;
+      }
       var allocations=weights.map(function(w){return Math.floor(visualSeats*w/weightSum);});
       var remainder=visualSeats-allocations.reduce(function(a,b){return a+b;},0);
       for(var rr=rows-1;remainder>0;rr=(rr-1+rows)%rows,remainder--)allocations[rr]++;
-      var ns='http://www.w3.org/2000/svg';
+      var positions=[];
       for(var r=0;r<rows;r++){
-        var count=allocations[r],rad=95+r*(165/(rows-1));
+        var count=allocations[r],rad=innerRadius+r*((outerRadius-innerRadius)/(rows-1));
         for(var k=0;k<count;k++){
           var position=(k+.5)/count;
           var angle=Math.PI*(1-position);
-          var x=320+rad*Math.cos(angle),y=288-rad*Math.sin(angle);
-          var sharePosition=position*100,cumulative=0,index=parties.length-1;
-          if(house==='chamber'){
-            var seatNumber=seatNodes.length,used=0;
-            for(var p=0;p<parties.length;p++){
-              used+=data.seats[p];
-              if(seatNumber<used){index=p;break;}
-            }
-          }else{
-            for(var p=0;p<parties.length;p++){
-              cumulative+=data.shares[p];
-              if(sharePosition<cumulative){index=p;break;}
-            }
-          }
-          var circle=document.createElementNS(ns,'circle');
-          circle.setAttribute('cx',x.toFixed(2));circle.setAttribute('cy',y.toFixed(2));
-          circle.setAttribute('r',house==='chamber'?'3.7':'6.6');
-          circle.setAttribute('fill',parties[index].color);
-          circle.setAttribute('class','anni-seat');
-          circle.setAttribute('data-party',parties[index].id);
-          var title=document.createElementNS(ns,'title');
-          title.textContent=house==='chamber' ? parties[index].name+' — '+data.seats[index]+' seats' : parties[index].name+' — '+data.shares[index].toFixed(1)+'%';
-          circle.appendChild(title);
-          circle.addEventListener('mouseenter',(function(id){return function(){selectParty(id);};})(parties[index].id));
-          circle.addEventListener('mouseleave',function(){selectParty(null);});
-          svg.appendChild(circle);
-          seatNodes.push({node:circle,party:parties[index].id});
+          positions.push({x:320+rad*Math.cos(angle),y:299-rad*Math.sin(angle),position:position,row:r});
         }
       }
+      // Sort all dots by angular position, then assign exact party totals.
+      // This creates the reference's clean radial colour blocks, not row stripes.
+      var sorted=positions.slice().sort(function(a,b){return a.position-b.position || a.row-b.row;});
+      if(house==='chamber'){
+        var seatOffset=0;
+        parties.forEach(function(p,i){
+          for(var n=0;n<data.seats[i];n++)sorted[seatOffset++].partyIndex=i;
+        });
+      }else{
+        sorted.forEach(function(seat){
+          var cumulative=0,index=parties.length-1;
+          for(var p=0;p<parties.length;p++){
+            cumulative+=data.shares[p];
+            if(seat.position*100<cumulative){index=p;break;}
+          }
+          seat.partyIndex=index;
+        });
+      }
+      var ns='http://www.w3.org/2000/svg';
+      positions.forEach(function(seat){
+        var index=seat.partyIndex;
+        var circle=document.createElementNS(ns,'circle');
+        circle.setAttribute('cx',seat.x.toFixed(2));circle.setAttribute('cy',seat.y.toFixed(2));
+        circle.setAttribute('r',house==='chamber'?'5.35':'6.6');
+        circle.setAttribute('fill',parties[index].color);
+        circle.setAttribute('class','anni-seat');
+        circle.setAttribute('data-party',parties[index].id);
+        var title=document.createElementNS(ns,'title');
+        title.textContent=house==='chamber' ? parties[index].name+' — '+data.seats[index]+' seats' : parties[index].name+' — '+data.shares[index].toFixed(1)+'%';
+        circle.appendChild(title);
+        circle.addEventListener('mouseenter',(function(id){return function(){selectParty(id);};})(parties[index].id));
+        circle.addEventListener('mouseleave',function(){selectParty(null);});
+        svg.appendChild(circle);
+        seatNodes.push({node:circle,party:parties[index].id});
+      });
       parties.forEach(function(p,i){
         var btn=document.createElement('button');btn.type='button';btn.className='anni-parliament-party';
         btn.setAttribute('aria-label',house==='chamber' ? p.name+', '+data.seats[i]+' seats' : p.name+', '+data.shares[i].toFixed(1)+' percent');
