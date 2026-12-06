@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'reference-exact-chamber-dots-20261206';
+const campaignAssetVersion = 'chamber-add-svp-three-black-seats-20261206';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -759,11 +759,12 @@ const gameplayScript = `
       {id:'DC',name:'DC',color:'#87CDF8'},
       {id:'PLI',name:'PLI',color:'#2975C1'},
       {id:'MSI',name:'MSI',color:'#000000'},
-      {id:'PDIUM',name:'PDIUM',color:'#536CE5'}
+      {id:'PDIUM',name:'PDIUM',color:'#536CE5'},
+      {id:'SVP',name:'SVP',color:'#000000'}
     ];
     var houses={
-      chamber:{label:'Chamber of Deputies',total:630,seats:[166,87,33,6,260,39,27,8],votes:[25.26,13.84,6.10,1.37,38.28,6.97,5.11,1.75]},
-      senate:{label:'Senate of the Republic',total:315,shares:[25.2,14.0,6.4,0,36.5,7.4,5.3,0]}
+      chamber:{label:'Chamber of Deputies',total:630,seats:[166,87,33,6,260,39,27,8,3],votes:[25.26,13.84,6.10,1.37,38.28,6.97,5.11,1.75,0.44]},
+      senate:{label:'Senate of the Republic',total:315,shares:[25.2,14.0,6.4,0,36.5,7.4,5.3,0,0]}
     };
     var selectedHouse='chamber',selectedParty=null,seatNodes=[],legendNodes=[];
     function selectParty(id){
@@ -805,6 +806,14 @@ const gameplayScript = `
             partyIndex:packed&7
           });
         }
+        // SVP's three black seats are visible in the supplied reference
+        // within the green PRI strip; they were omitted from the first extraction.
+        // Retain their exact dot positions and keep MSI's black seats separate.
+        positions.push(
+          {x:436,y:87.5,partyIndex:8},
+          {x:447,y:148,partyIndex:8},
+          {x:458,y:250,partyIndex:8}
+        );
       }else{
         // Keep the existing Senate approximation unchanged.
         svg.setAttribute('viewBox','0 0 640 318');
@@ -865,6 +874,8 @@ const gameplayScript = `
         svg.appendChild(totalLabel);
       }
       parties.forEach(function(p,i){
+        // No 1963 Senate breakdown was supplied for SVP: only show its confirmed Chamber seats.
+        if(house==='senate' && p.id==='SVP')return;
         var btn=document.createElement('button');btn.type='button';btn.className='anni-parliament-party';
         btn.setAttribute('aria-label',house==='chamber' ? p.name+', '+data.seats[i]+' seats' : p.name+', '+data.shares[i].toFixed(1)+' percent');
         var swatch=document.createElement('span');swatch.className='anni-parliament-swatch';swatch.style.backgroundColor=p.color;
