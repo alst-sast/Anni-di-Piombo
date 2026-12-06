@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'chamber-reference-arc-geometry-20261206';
+const campaignAssetVersion = 'reference-exact-chamber-dots-20261206';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -143,7 +143,7 @@ body.anni-campaign-active #anni-parliament-panel {
 #anni-parliament-panel .anni-parliament-svg {
   display: block;
   width: 100%;
-  max-width: 680px;
+  max-width: 920px;
   margin: 0 auto;
   overflow: visible;
 }
@@ -752,14 +752,14 @@ const gameplayScript = `
     if(anchor&&anchor.nextSibling)container.insertBefore(panel,anchor.nextSibling);
     else container.insertBefore(panel,container.firstChild);
     var parties=[
-      {id:'PCI',name:'PCI',color:'#C62828'},
-      {id:'PSI',name:'PSI',color:'#F04870'},
-      {id:'PSDI',name:'PSDI',color:'#F4A09D'},
-      {id:'PRI',name:'PRI',color:'#238A48'},
-      {id:'DC',name:'DC',color:'#9ED6F4'},
-      {id:'PLI',name:'PLI',color:'#4779C9'},
-      {id:'MSI',name:'MSI',color:'#343434'},
-      {id:'PDIUM',name:'PDIUM',color:'#7851A9'}
+      {id:'PCI',name:'PCI',color:'#C42E34'},
+      {id:'PSI',name:'PSI',color:'#F12A57'},
+      {id:'PSDI',name:'PSDI',color:'#FE8282'},
+      {id:'PRI',name:'PRI',color:'#3BB472'},
+      {id:'DC',name:'DC',color:'#87CDF8'},
+      {id:'PLI',name:'PLI',color:'#2975C1'},
+      {id:'MSI',name:'MSI',color:'#000000'},
+      {id:'PDIUM',name:'PDIUM',color:'#536CE5'}
     ];
     var houses={
       chamber:{label:'Chamber of Deputies',total:630,seats:[166,87,33,6,260,39,27,8],votes:[25.26,13.84,6.10,1.37,38.28,6.97,5.11,1.75]},
@@ -788,67 +788,82 @@ const gameplayScript = `
       switcher.querySelectorAll('button').forEach(function(btn){btn.setAttribute('aria-pressed',String(btn.dataset.house===house));});
       var data=houses[house];
       svg.setAttribute('aria-label',data.label+' parliamentary seating diagram');
-      // Chamber: dense concentric arcs with a broad open centre, matching the supplied reference.
-      // Preserve one dot for each of the 626 named-party seats and the exact party wedges.
-      var rows=house==='chamber'?14:8;
-      var visualSeats=house==='chamber'?626:250;
-      var innerRadius=house==='chamber'?120:95;
-      var outerRadius=house==='chamber'?285:260;
-      var weights=[],weightSum=0;
-      for(var row=0;row<rows;row++){
-        var radius=innerRadius+row*((outerRadius-innerRadius)/(rows-1));
-        weights.push(radius);weightSum+=radius;
-      }
-      var allocations=weights.map(function(w){return Math.floor(visualSeats*w/weightSum);});
-      var remainder=visualSeats-allocations.reduce(function(a,b){return a+b;},0);
-      for(var rr=rows-1;remainder>0;rr=(rr-1+rows)%rows,remainder--)allocations[rr]++;
+      var ns='http://www.w3.org/2000/svg';
       var positions=[];
-      for(var r=0;r<rows;r++){
-        var count=allocations[r],rad=innerRadius+r*((outerRadius-innerRadius)/(rows-1));
-        for(var k=0;k<count;k++){
-          var position=(k+.5)/count;
-          var angle=Math.PI*(1-position);
-          positions.push({x:320+rad*Math.cos(angle),y:299-rad*Math.sin(angle),position:position,row:r});
+      if(house==='chamber'){
+        // Exact circle positions sampled from the supplied 960x494 reference.
+        // Each encoded point packs x (10 bits), y (9 bits), and party index (3 bits).
+        // Four unallocated seats are omitted in accordance with the request
+        // to hide Others; every named party retains its correct 1963 total.
+        svg.setAttribute('viewBox','0 0 960 494');
+        var bytes=window.atob('__ANNI_CHAMBER_SEATMAP__');
+        for(var i=0;i<bytes.length;i+=3){
+          var packed=(bytes.charCodeAt(i)<<16)|(bytes.charCodeAt(i+1)<<8)|bytes.charCodeAt(i+2);
+          positions.push({
+            x:(packed>>>12)&1023,
+            y:(packed>>>3)&511,
+            partyIndex:packed&7
+          });
+        }
+      }else{
+        // Keep the existing Senate approximation unchanged.
+        svg.setAttribute('viewBox','0 0 640 318');
+        var rows=8,visualSeats=250,innerRadius=95,outerRadius=260;
+        var weights=[],weightSum=0;
+        for(var row=0;row<rows;row++){
+          var radius=innerRadius+row*((outerRadius-innerRadius)/(rows-1));
+          weights.push(radius);weightSum+=radius;
+        }
+        var allocations=weights.map(function(w){return Math.floor(visualSeats*w/weightSum);});
+        var remainder=visualSeats-allocations.reduce(function(a,b){return a+b;},0);
+        for(var rr=rows-1;remainder>0;rr=(rr-1+rows)%rows,remainder--)allocations[rr]++;
+        for(var r=0;r<rows;r++){
+          var count=allocations[r],rad=innerRadius+r*((outerRadius-innerRadius)/(rows-1));
+          for(var k=0;k<count;k++){
+            var position=(k+.5)/count,angle=Math.PI*(1-position);
+            var cumulative=0,index=parties.length-1;
+            var namedTotal=data.shares.reduce(function(sum,share){return sum+share;},0);
+            for(var p=0;p<parties.length;p++){
+              cumulative+=data.shares[p];
+              if(position*namedTotal<cumulative){index=p;break;}
+            }
+            positions.push({x:320+rad*Math.cos(angle),y:299-rad*Math.sin(angle),partyIndex:index});
+          }
         }
       }
-      // Sort all dots by angular position, then assign exact party totals.
-      // This creates the reference's clean radial colour blocks, not row stripes.
-      var sorted=positions.slice().sort(function(a,b){return a.position-b.position || a.row-b.row;});
-      if(house==='chamber'){
-        var seatOffset=0;
-        parties.forEach(function(p,i){
-          for(var n=0;n<data.seats[i];n++)sorted[seatOffset++].partyIndex=i;
-        });
-      }else{
-        // The Senate's previously modelled "Others" share is omitted, not
-        // assigned to another party. Spread only the displayed shares.
-        var namedTotal=data.shares.reduce(function(sum,share){return sum+share;},0);
-        sorted.forEach(function(seat){
-          var cumulative=0,index=parties.length-1;
-          for(var p=0;p<parties.length;p++){
-            cumulative+=data.shares[p];
-            if(seat.position*namedTotal<cumulative){index=p;break;}
-          }
-          seat.partyIndex=index;
-        });
-      }
-      var ns='http://www.w3.org/2000/svg';
       positions.forEach(function(seat){
         var index=seat.partyIndex;
         var circle=document.createElementNS(ns,'circle');
-        circle.setAttribute('cx',seat.x.toFixed(2));circle.setAttribute('cy',seat.y.toFixed(2));
-        circle.setAttribute('r',house==='chamber'?'5.75':'6.6');
+        circle.setAttribute('cx',seat.x.toFixed(2));
+        circle.setAttribute('cy',seat.y.toFixed(2));
+        circle.setAttribute('r',house==='chamber'?'8.2':'6.6');
         circle.setAttribute('fill',parties[index].color);
         circle.setAttribute('class','anni-seat');
         circle.setAttribute('data-party',parties[index].id);
         var title=document.createElementNS(ns,'title');
-        title.textContent=house==='chamber' ? parties[index].name+' — '+data.seats[index]+' seats' : parties[index].name+' — '+data.shares[index].toFixed(1)+'%';
+        title.textContent=house==='chamber'
+          ? parties[index].name+' — '+data.seats[index]+' seats'
+          : parties[index].name+' — '+data.shares[index].toFixed(1)+'%';
         circle.appendChild(title);
         circle.addEventListener('mouseenter',(function(id){return function(){selectParty(id);};})(parties[index].id));
         circle.addEventListener('mouseleave',function(){selectParty(null);});
         svg.appendChild(circle);
         seatNodes.push({node:circle,party:parties[index].id});
       });
+      if(house==='chamber'){
+        // Centre total shown in the original 1963 seating graphic.
+        var totalLabel=document.createElementNS(ns,'text');
+        totalLabel.setAttribute('x','475');
+        totalLabel.setAttribute('y','468');
+        totalLabel.setAttribute('text-anchor','middle');
+        totalLabel.setAttribute('font-family','Arial, Helvetica, sans-serif');
+        totalLabel.setAttribute('font-size','94');
+        totalLabel.setAttribute('font-weight','700');
+        totalLabel.setAttribute('fill','#000');
+        totalLabel.setAttribute('pointer-events','none');
+        totalLabel.textContent='630';
+        svg.appendChild(totalLabel);
+      }
       parties.forEach(function(p,i){
         var btn=document.createElement('button');btn.type='button';btn.className='anni-parliament-party';
         btn.setAttribute('aria-label',house==='chamber' ? p.name+', '+data.seats[i]+' seats' : p.name+', '+data.shares[i].toFixed(1)+' percent');
@@ -969,6 +984,15 @@ const gameplayScript = `
 if (!html.includes('</head>') || !html.includes('</body>')) throw new Error('Generated page has no head/body closing tags.');
 html = html.replace('</head>', gameplayStyles + '\n</head>');
 html = html.replace('</body>', gameplayScript + '\n</body>');
+
+// Embed the exact reference seat coordinates at build time, requiring no network request.
+const chamberMapPath=path.join(__dirname,'..','assets','chamber-seatmap.txt');
+const chamberMap=fs.readFileSync(chamberMapPath,'utf8').trim();
+if(!/^[A-Za-z0-9+/=]+$/.test(chamberMap)||chamberMap.length!==2504){
+  throw new Error('Missing or invalid reference seat map');
+}
+if(!html.includes('__ANNI_CHAMBER_SEATMAP__'))throw new Error('Chamber data placeholder missing');
+html=html.replace('__ANNI_CHAMBER_SEATMAP__',chamberMap);
 
 /* The historical banner is loaded directly from Wikimedia Commons. */
 
