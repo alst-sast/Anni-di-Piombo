@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'uv-tealblue-distinct-from-pli-20261210';
+const campaignAssetVersion = 'inter-party-leadership-deck-20261210';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
