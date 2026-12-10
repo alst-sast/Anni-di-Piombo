@@ -84,6 +84,7 @@ is-hand: true
 max-cards: 4
 
 - @policy_deck
+- @inter_party_leadership_deck
 - #executive
 
 @policy_deck
@@ -93,6 +94,26 @@ is-deck: true
 card-image: https://commons.wikimedia.org/wiki/Special:FilePath/Tessera_PCI_1961.jpg
 
 - #policy_deck
+
+@inter_party_leadership_deck
+title: Inter-party Leadership
+subtitle: Party leaders and political relationships
+is-deck: true
+card-image: https://commons.wikimedia.org/wiki/Special:FilePath/Governo_Fanfani_IV.jpg
+
+- #inter_party_leadership_deck
+
+@inter_party_leadership_briefing
+title: Party Leadership
+card-image: https://commons.wikimedia.org/wiki/Special:FilePath/Governo_Fanfani_IV.jpg
+is-card: true
+new-page: true
+tags: inter_party_leadership_deck
+
+Review inter-party relations and party leadership in the Politics tab.
+
+- @monthly_briefing: Return to the campaign
+
 
 @set_right
 title: Right
