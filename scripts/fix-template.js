@@ -9,7 +9,7 @@ if (!fs.existsSync(indexPath)) {
 }
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const campaignAssetVersion = 'chamber-add-uv-single-black-seat-20261210';
+const campaignAssetVersion = 'uv-blue-dc-lightblue-msi-black-20261210';
 
 /* Keep the three sidebar tabs used by this game. */
 html = html.replace(
@@ -208,11 +208,12 @@ body.anni-campaign-active #stats_sidebar .anni-party-colour {
 body.anni-campaign-active #stats_sidebar .anni-party-pci { color: #C62828; }
 body.anni-campaign-active #stats_sidebar .anni-party-psu { color: #FF4040; }
 body.anni-campaign-active #stats_sidebar .anni-party-psiup { color: #914747; }
-body.anni-campaign-active #stats_sidebar .anni-party-dc { color: #C8A2C8; }
+body.anni-campaign-active #stats_sidebar .anni-party-dc { color: #87CDF8; }
 body.anni-campaign-active #stats_sidebar .anni-party-pri { color: #238A48; }
 body.anni-campaign-active #stats_sidebar .anni-party-pli { color: #4779C9; }
 body.anni-campaign-active #stats_sidebar .anni-party-pdium { color: #7851A9; }
-body.anni-campaign-active #stats_sidebar .anni-party-msi { color: #343434; }
+body.anni-campaign-active #stats_sidebar .anni-party-msi { color: #000000; }
+body.anni-campaign-active #stats_sidebar .anni-party-uv { color: #327CB5; }
 
 /* Empty ideology hover popup for every Party Leadership entry. */
 body.anni-campaign-active #stats_sidebar .anni-ideology-hover-trigger {
@@ -572,7 +573,7 @@ const gameplayScript = `
   function colourPartyLabels() {
     var sidebar = document.getElementById('stats_sidebar');
     if (!sidebar || !document.body.classList.contains('anni-campaign-active')) return;
-    var names = /\\b(PSIUP|PDIUM|PCI|PSU|DC|CD|PLI|MSI|PRI)\\b/g;
+    var names = /\\b(PSIUP|PDIUM|PCI|PSU|DC|CD|PLI|MSI|PRI|UV)\\b/g;
     var walker = document.createTreeWalker(sidebar, NodeFilter.SHOW_TEXT, null);
     var nodes = [], node;
     while ((node = walker.nextNode())) {
@@ -761,7 +762,7 @@ const gameplayScript = `
       {id:'MSI',name:'MSI',color:'#000000'},
       {id:'PDIUM',name:'PDIUM',color:'#536CE5'},
       {id:'SVP',name:'SVP',color:'#000000'},
-      {id:'UV',name:'UV',color:'#000000'}
+      {id:'UV',name:'UV',color:'#327CB5'}
     ];
     var houses={
       chamber:{label:'Chamber of Deputies',total:630,seats:[166,87,33,6,260,39,27,8,3,1],votes:[25.26,13.84,6.10,1.37,38.28,6.97,5.11,1.75,0.44,0.10]},
